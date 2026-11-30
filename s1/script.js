@@ -73,7 +73,7 @@ function addCard(file) {
 
 }
 
-const fallbackFiles = ["Logaritmetrener.html","e_og_renteberegninger.html","funksjoner_delt_forskrift.html","grenseverdier.html"].map(name=>({name,type:'file'}));
+const fallbackFiles = ["kontinuitet-og-asymptoter.html","Logaritmetrener.html","e_og_renteberegninger.html","funksjoner_delt_forskrift.html","grenseverdier.html"].map(name=>({name,type:'file'}));
 async function load() {
   cards.replaceChildren();
   fallbackFiles.forEach(addCard);
