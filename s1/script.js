@@ -32,6 +32,7 @@ function currentFolder() {
 
 
 function displayName(name) {
+  if (/^oveprove-og-proveanalyse\.html$/i.test(name)) return 'Øveprøve 14. des';
   if (/^gt-race-3d\.html$/i.test(name)) return 'GT RACE 3D';
   return name.replace(/\.html?$/i, '')
     .replace(/[-_]+/g, ' ')
