@@ -1,0 +1,56 @@
+name: Programdatoer
+on:
+  push:
+    branches: [main]
+    paths:
+      - '1p/*.html'
+      - '1py/*.html'
+      - 's1/*.html'
+      - '.github/workflows/math-program-dates.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: math-program-dates
+  cancel-in-progress: false
+jobs:
+  dates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Generate dates
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          target = Path('math-program-dates.json')
+          old = json.loads(target.read_text()) if target.exists() else {}
+          result = {}
+          for course in ('1p', '1py', 's1'):
+              result[course] = {}
+              for p in sorted(Path(course).glob('*.html')):
+                  if p.name == 'index.html':
+                      continue
+                  date = old.get(course, {}).get(p.name)
+                  if not date:
+                      dates = subprocess.check_output(['git','log','--follow','--diff-filter=A','--format=%cI','--',str(p)], text=True).splitlines()
+                      if not dates:
+                          continue
+                      date = datetime.fromisoformat(dates[-1]).astimezone(ZoneInfo('Europe/Oslo')).date().isoformat()
+                  result[course][p.name] = date
+          target.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+          PY
+      - name: Commit dates
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add math-program-dates.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Oppdater programdatoer"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
