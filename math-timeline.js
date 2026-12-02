@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const header=document.querySelector('.top'),cards=document.querySelector('#cards');if(!header||!cards)return;
 const course=location.pathname.split('/').filter(Boolean).filter(x=>x!=='index.html').pop(),key='math.timeline.'+course,months=['Aug','Sep','Okt','Nov','Des','Jan','Feb','Mar','Apr','Mai','Jun'],nums=[8,9,10,11,12,1,2,3,4,5,6];
-let data={},local={},filter=-1,edit=false,selected='',loaded=false;
+let defaults={},data={},local={},filter=-1,edit=false,selected='',loaded=false;
 try{local=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
 const desktop=matchMedia('(min-width: 760px) and (pointer: fine)');const teacher=()=>desktop.matches&&window.mathTeacher?.isActive()===true;desktop.addEventListener('change',()=>render());
 const css=document.createElement('style');css.textContent=`
@@ -15,7 +15,7 @@ if(teacherButton){teacherButton.classList.add('teacher-icon');header.append(teac
 const axis=document.createElement('div');axis.className='timeline';axis.setAttribute('aria-label','Fremdriftsplan august til juni');const area=document.createElement('div');area.className='bubble-area';const row=document.createElement('div');row.className='month-row';axis.append(area,row);const note=document.createElement('p');note.className='timeline-note';header.querySelector('.intro').replaceWith(axis,note);
 const listDialog=document.createElement('dialog');listDialog.className='timeline-list';document.body.append(listDialog);
 const items=()=>Array.from(cards.querySelectorAll(':scope > .card')).map(el=>({el,id:decodeURIComponent(new URL(el.href).pathname.split('/').pop()),title:(el.querySelector('.card-title')?.textContent||el.textContent).trim()}));
-const dates=id=>Array.isArray(data[id])?data[id]:[],monthOf=s=>Number(s.slice(5,7)),now=new Date();filter=nums.indexOf(now.getMonth()+1);let chosenId='',hoverId='',visited={};try{visited=JSON.parse(localStorage.getItem(key+'.visited')||'{}')}catch{}
+const dates=id=>Object.prototype.hasOwnProperty.call(data,id)?(Array.isArray(data[id])?data[id]:[]):(defaults[id]||[]),monthOf=s=>Number(s.slice(5,7)),now=new Date();filter=nums.indexOf(now.getMonth()+1);let chosenId='',hoverId='',visited={};try{visited=JSON.parse(localStorage.getItem(key+'.visited')||'{}')}catch{}
 const yearFor=m=>{const y=now.getFullYear()-(now.getMonth()<7?1:0);return m>=8?y:y+1},days=m=>new Date(yearFor(m),m,0).getDate(),dateFor=(m,d)=>yearFor(m)+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),position=s=>{const m=monthOf(s),i=nums.indexOf(m);return (i+(Number(s.slice(8,10))-.5)/days(m))/11};
 const save=()=>{local={...data};localStorage.setItem(key,JSON.stringify(local));render()};
 function mark(id){visited[id]=true;try{localStorage.setItem(key+'.visited',JSON.stringify(visited))}catch{}}
@@ -44,10 +44,11 @@ const endpoint='https://th60-f50e3-default-rtdb.europe-west1.firebasedatabase.ap
 let published={};
 toggle.onclick=async()=>{if(!teacher()||!loaded||publishing)return;if(!edit){edit=true;filter=-1;chosenId='';selected='';data={...published,...local};render();return}
 publishing=true;toggle.disabled=true;toggle.textContent='Lagrer …';
-try{const out=Object.fromEntries(Object.entries(data).filter(([id,v])=>Array.isArray(v)&&v.length));const response=await fetch(endpoint,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(Object.entries(out).map(([id,v])=>[encodeURIComponent(id).replace(/\./g,'%2E'),v])))});if(!response.ok)throw Error('Firebase '+response.status+' '+(await response.text()).slice(0,250));published=out;data=out;local={};localStorage.removeItem(key);edit=false;selected='';filter=nums.indexOf(now.getMonth()+1);render()}catch(err){alert('Kunne ikke lagre felles fremdrift. Endringene er beholdt lokalt. '+err.message)}finally{publishing=false;toggle.disabled=false;render()}};
+try{const out=Object.fromEntries(Object.entries(data).filter(([id,v])=>Array.isArray(v)||v===false));const response=await fetch(endpoint,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(Object.entries(out).map(([id,v])=>[encodeURIComponent(id).replace(/\./g,'%2E'),Array.isArray(v)&&!v.length?false:v])))});if(!response.ok)throw Error('Firebase '+response.status+' '+(await response.text()).slice(0,250));published=out;data=out;local={};localStorage.removeItem(key);edit=false;selected='';filter=nums.indexOf(now.getMonth()+1);render()}catch(err){alert('Kunne ikke lagre felles fremdrift. Endringene er beholdt lokalt. '+err.message)}finally{publishing=false;toggle.disabled=false;render()}};
 exporter.onclick=()=>{const out=Object.fromEntries(items().filter(x=>dates(x.id).length).map(x=>[x.id,dates(x.id)]));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='timeline.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 window.addEventListener('math-teacher-change',render);new MutationObserver(records=>{if(records.some(r=>r.target===cards))render()}).observe(cards,{childList:true});
 async function refreshShared(){try{const response=await fetch(endpoint,{cache:'no-store'});if(!response.ok)throw Error('Firebase '+response.status);const value=await response.json();published=value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([id,v])=>[decodeURIComponent(id),v])):{};if(!edit&&!publishing){data={...published,...(teacher()?local:{})};loaded=true;toggle.disabled=false;render()}}catch(err){if(!loaded){data=teacher()?local:{};note.hidden=false;note.textContent='Felles fremdrift kunne ikke lastes.';toggle.disabled=true}}}
 window.addEventListener('math-teacher-change',()=>{if(!edit){data={...published,...(teacher()?local:{})};render()}});
-window.addEventListener('focus',refreshShared);refreshShared();render();
+async function loadDefaults(){try{const r=await fetch(new URL('math-program-dates.json',document.currentScript?.src||new URL('../math-timeline.js',location.href)),{cache:'no-store'});if(!r.ok)return;const all=await r.json();defaults=Object.fromEntries(Object.entries(all[course]||{}).filter(([id,d])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d===dateFor(monthOf(d),Number(d.slice(8,10)))).map(([id,d])=>[id,[d]]));render()}catch{}}
+window.addEventListener('focus',refreshShared);refreshShared();loadDefaults();render();
 })();
