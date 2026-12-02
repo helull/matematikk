@@ -74,7 +74,7 @@ function addCard(file) {
 
 }
 
-const fallbackFiles = ["ov-til-s1-proven.html","oveprove-og-proveanalyse.html","logaritmer-med-grenser-og-asymptoter.html","kontinuitet-og-asymptoter.html","Logaritmetrener.html","e_og_renteberegninger.html","funksjoner_delt_forskrift.html","grenseverdier.html"].map(name=>({name,type:'file'}));
+const fallbackFiles = ["oveprove-og-proveanalyse.html","logaritmer-med-grenser-og-asymptoter.html","kontinuitet-og-asymptoter.html","Logaritmetrener.html","e_og_renteberegninger.html","funksjoner_delt_forskrift.html","grenseverdier.html"].map(name=>({name,type:'file'}));
 async function load() {
   cards.replaceChildren();
   fallbackFiles.forEach(addCard);
@@ -123,7 +123,7 @@ async function load() {
       .filter(f =>
         f.type === 'file' &&
         /\.html?$/i.test(f.name) &&
-        !/^index\.html?$/i.test(f.name) && !/-elev\.html?$/i.test(f.name)
+        !/^ov-til-s1-proven\.html$/i.test(f.name) && !/^index\.html?$/i.test(f.name) && !/-elev\.html?$/i.test(f.name)
       )
       .sort((a, b) =>
         a.name.localeCompare(b.name, 'nb', { numeric: true })
