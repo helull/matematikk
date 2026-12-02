@@ -80,7 +80,7 @@ function card(name,title,description,kind,enabled=true){
  el.append(heading,desc,go);return el;
 }
 function render(items){
- const dirs=items.filter(x=>x.type==="dir").map(x=>x.name);
+ const dirs=items.filter(x=>x.type==="dir"&&!x.name.startsWith(".")).map(x=>x.name);
  root.replaceChildren();others.replaceChildren();special.replaceChildren();
  const courseDirs=dirs.filter(isCourse).sort((a,b)=>a.localeCompare(b,"no",{numeric:true}));
  const extraDirs=dirs.filter(x=>x!=="trekant"&&x!=="laboratorium"&&!isCourse(x)).sort((a,b)=>a.localeCompare(b,"no",{numeric:true}));
