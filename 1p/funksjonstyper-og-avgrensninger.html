@@ -143,6 +143,21 @@ if(new URLSearchParams(location.search).get('veileder')==='2'){
  go=function(j){Object.assign(F[i],originalFunctions[i]);j=Math.max(0,Math.min(7,j));const g=F[j];Object.assign(g,originalFunctions[j]);if(j>=5){const factor=j===5?.65:j===6?.6:.65;const original=originalFunctions[j];g.f=t=>original.f(t*factor);g.crit=original.crit.map(t=>t/factor);g.formula=j===5?'f(x) = (0,65x)³ − 3(0,65x)':j===6?'f(x) = (0,6x)⁴ − 2(0,6x)²':'f(x) = (0,65x)⁵ − 5(0,65x)³ + 4(0,65x)';}if(j===7){$('a').min=-2}else $('a').min=-3;fixedGo(j)};
  const fixedMission=mission;
  mission=function(n,scroll){if(n===4){Object.assign(F[i],originalFunctions[i]);$('formula').textContent=F[i].formula;fixedMission(n,scroll);draw()}else fixedMission(n,scroll)};
+
+ const bracketStyle=document.createElement('style');bracketStyle.textContent=`
+ .guide-v2 .bracket-picker{display:flex;align-items:center;gap:8px;margin:6px 0}
+ .guide-v2 .bracket-picker button{font-size:26px;line-height:1;min-width:48px;padding:6px 12px}
+ .guide-v2 .bracket-picker button[aria-pressed="true"]{background:#24545b;color:white}
+ .guide-v2 #guide.ready #mission{font-size:15px;line-height:1.3}
+ .guide-v2 #guide.ready{flex-wrap:wrap}
+ .guide-v2 #reflectNext{padding:6px 12px;background:#176a46;color:white;border:0}
+ `;document.head.append(bracketStyle);
+ const pickers=['ac','bc'].map((id,k)=>{const input=$(id),label=input.parentElement;const picker=document.createElement('span');picker.className='bracket-picker';input.hidden=true;for(const node of [...label.childNodes])if(node.nodeType===3)node.textContent='';const title=document.createElement('span');title.textContent=k?'Høyre endepunkt:':'Venstre endepunkt:';picker.append(title);const buttons=(k?[']','>']:['[','<']).map((symbol,j)=>{const b=document.createElement('button');b.type='button';b.textContent=symbol;b.setAttribute('aria-label',symbol+(j?' – endepunkt ikke med':' – endepunkt med'));b.onclick=e=>{e.preventDefault();e.stopPropagation();input.checked=j===0;input.onchange();syncBrackets()};picker.append(b);return b});label.append(picker);return {input,buttons}});
+ function syncBrackets(){for(const {input,buttons} of pickers)buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(input.checked===(j===0))))}
+ const bracketDraw=draw;draw=function(){bracketDraw();syncBrackets();if(phase===8)$('limits').querySelector('p').hidden=true};
+ const bracketStep=step;step=function(n){bracketStep(n);if(n===8)$('mission').textContent='Velg parentesen som gjør at høyre endepunkt ikke er med.'};
+ const nextReflect=document.createElement('button');nextReflect.id='reflectNext';nextReflect.textContent='Neste →';nextReflect.hidden=true;nextReflect.onclick=e=>{e.stopPropagation();if(pending){const fn=pending;cancelReady();nextReflect.hidden=true;fn()}};$('guide').append(nextReflect);
+ const reflectObserver=new MutationObserver(()=>{const active=!!pending;nextReflect.hidden=!active;if(active){const m=$('mission');let t=m.textContent.replace(' Trykk her for å gå videre →','');if(phase===8)t='✓ Riktig! Nå er x = '+$('b').value+' ikke med.';if(m.textContent!==t)m.textContent=t}});reflectObserver.observe($('guide'),{attributes:true,attributeFilter:['class']});reflectObserver.observe($('mission'),{childList:true,characterData:true,subtree:true});
  map();step(-1);requestAnimationFrame(()=>window.scrollTo(0,0));window.addEventListener('load',()=>window.scrollTo(0,0),{once:true});
 }
 </script><script defer src="/portal-menu.js?v=20261203"></script></html>
