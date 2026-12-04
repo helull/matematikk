@@ -95,6 +95,45 @@ if(new URLSearchParams(location.search).get('veileder')==='2'){
  // Disable automatic scrolling only inside the experimental guide.
  const oldScroll=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(options){if(this.closest('main'))return;return oldScroll.call(this,options)};
  const oldMission=mission;mission=function(n,scroll){oldMission(n,false);if(n===8){$('station').hidden=true;$('quizPanel').hidden=true;document.querySelector('main').classList.remove('in-station')}window.scrollTo(0,0)};
+
+ const extra=document.createElement('style');extra.textContent=`
+ .guide-v2 #guide.ready #mission{background:#e0f5e5;border-color:#14834d;color:#145c37}
+ .guide-v2 #guide.ready #walker{animation:guideCelebrate .55s ease}
+ @keyframes guideCelebrate{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px) rotate(-8deg)}70%{transform:translateY(-4px) rotate(8deg)}}
+ @keyframes bracketPulse{0%,100%{opacity:1}50%{opacity:.25}}
+ .guide-v2 #plot.bracket-pulse path[transform]{animation:bracketPulse .45s ease 3}
+ .guide-v2 #returnMap{margin-left:auto;flex:none}
+ .guide-v2 #plot .y-handle{cursor:ns-resize;touch-action:none}
+ @media(prefers-reduced-motion:reduce){.guide-v2 #guide.ready #walker,.guide-v2 #plot.bracket-pulse path[transform]{animation:none}}
+ `;document.head.append(extra);
+ let pending=null,probeStart=0,probeTravel=0,probeLast=0,yPractice=null;
+ const nextStep=step;
+ step=function(n){pending=null;yPractice=null;$('guide').classList.remove('ready');nextStep(n);if(n===0)$('mission').textContent='Se på grafen. Trykk her for å avgrense den.';if(n===9){probeStart=probeLast=x;probeTravel=0;}if(n===6){$('mission').textContent='Dra den grønne glideren langs y-aksen. Finn den største y-verdien.';yPractice=values()[0];draw();}};
+ const ready=(msg,fn)=>{if(pending)return;pending=fn;$('mission').textContent='✓ '+msg+' Trykk her for å gå videre →';$('guide').classList.add('ready')};
+ const cancelReady=()=>{pending=null;$('guide').classList.remove('ready')};
+ const pulse=()=>{$('plot').classList.remove('bracket-pulse');void $('plot').getBoundingClientRect();$('plot').classList.add('bracket-pulse')};
+ const guideClick=$('guide').onclick;
+ $('guide').onclick=()=>{if(pending){const fn=pending;cancelReady();fn();return}if(phase===6||phase===9)return;guideClick()};
+ const previousGo=go;
+ go=function(j){cancelReady();phase=9;previousGo(j);};
+ const back=document.createElement('button');back.id='returnMap';back.textContent='← Landskapet';back.onclick=()=>{cancelReady();$('quizPanel').hidden=true;step(-1)};$('name').parentElement.append(back);
+ const mapStep=step;step=function(n){mapStep(n);if(n<0)$('mission').textContent='Velg en funksjon i landskapet.'};
+ $('a').oninput=()=>{if(+$('a').value>=+$('b').value)$('a').value=+$('b').value-1;draw();if(phase===1){if(+$('a').value===-1)ready('Venstre grense er −1. Se hvor grafen begynner.',()=>step(2));else{cancelReady();$('mission').textContent=messages[1]}}};
+ $('b').oninput=()=>{if(+$('b').value<=+$('a').value)$('b').value=+$('a').value+1;draw();if(phase===2){if(+$('b').value===3)ready('Høyre grense er 3. Se på den avgrensede grafen.',()=>step(3));else{cancelReady();$('mission').textContent=messages[2]}}};
+ $('ac').onchange=()=>{draw();pulse()};
+ $('bc').onchange=()=>{draw();pulse();if(phase===8){if(!$('bc').checked)ready('] ble til >. Høyre endepunkt er ikke med.',()=>step(9));else{cancelReady();$('mission').textContent=messages[8]}}};
+ paragraphs[2].textContent='[ og ] betyr at endepunktet er med. < og > betyr at endepunktet ikke er med. Uendelig er aldri med.';
+ $('limits').querySelector('p').textContent='[ ] med · < > ikke med.';
+ const oldInterval=interval; // formatting is applied only to the experimental display
+ const oldDraw=draw;
+ draw=function(){oldDraw();for(const id of ['domain','range'])$(id).textContent=$(id).textContent.replace(/⟨/g,'<').replace(/⟩/g,'>');for(const id of ['domain','range']){const el=$(id);el.innerHTML=el.textContent.replace(/^([DV])f/, '$1<sub>f</sub>').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace('&lt;sub&gt;f&lt;/sub&gt;','<sub>f</sub>')}if(phase===6&&yPractice!==null){const [lo,hi]=values(),ym=Math.max(6,Math.abs(lo)+1,Math.abs(hi)+1),Y=v=>170-v*145/ym;const ns='http://www.w3.org/2000/svg';let track=document.createElementNS(ns,'path');track.setAttribute('d','M8 '+Y(lo)+'V'+Y(hi));track.setAttribute('stroke','#147b53');track.setAttribute('stroke-width','3');svg.append(track);let handle=document.createElementNS(ns,'circle');handle.setAttribute('cx','8');handle.setAttribute('cy',Y(yPractice));handle.setAttribute('r','7');handle.setAttribute('fill','#147b53');handle.setAttribute('stroke','white');handle.setAttribute('class','y-handle');svg.append(handle);}};
+ const observe=()=>{if(phase!==9)return;probeTravel+=Math.abs(x-probeLast);probeLast=x;if(probeTravel>=2)ready('Legg merke til hvordan x og y endres sammen.',()=>mission(4,false))};
+ $('probe').oninput=()=>{x=+$('probe').value;draw();observe()};
+ function moveY(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(svg.getScreenCTM().inverse());const [lo,hi]=values(),ym=Math.max(6,Math.abs(lo)+1,Math.abs(hi)+1);yPractice=Math.max(lo,Math.min(hi,(170-p.y)*ym/145));draw();if(Math.abs(yPractice-hi)<ym*.04)ready('Dette er den største y-verdien. Verdimengden går fra '+fmt(lo)+' til '+fmt(hi)+'.',()=>step(7));}
+ svg.onpointerdown=e=>{if(phase!==6&&phase!==9)return;if(phase===6&&!e.target.classList.contains('y-handle'))return;e.preventDefault();svg.setPointerCapture(e.pointerId);if(phase===6)moveY(e);else{drag(e);observe()}};
+ svg.onpointermove=e=>{if(!svg.hasPointerCapture(e.pointerId))return;if(phase===6)moveY(e);else if(phase===9){drag(e);observe()}};
+ const oldQuestion=question;
+ question=function(){oldQuestion();if(quiz===3){$('question').textContent=i%2?'Hva betyr > ved høyre endepunkt?':'Hva betyr < ved venstre endepunkt?'}if(quiz===4){let a=-3+i%3,b=1+i%4,lc=i%2===0,rc=i%3===0;$('question').textContent='Hva betyr intervallet '+(lc?'[':'<')+fmt(a)+', '+fmt(b)+(rc?']':'>')+'?';const desc=(l,r)=>fmt(a)+(l?' med':' ikke med')+', '+fmt(b)+(r?' med':' ikke med');const buttons=$('choices').querySelectorAll('button');buttons[0].textContent=desc(lc,rc);buttons[1].textContent=desc(!lc,rc);buttons[2].textContent=desc(lc,!rc)}};
  map();step(-1);requestAnimationFrame(()=>window.scrollTo(0,0));window.addEventListener('load',()=>window.scrollTo(0,0),{once:true});
 }
 </script><script defer src="/portal-menu.js?v=20261203"></script></html>
