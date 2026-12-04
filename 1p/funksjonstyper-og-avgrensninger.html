@@ -53,6 +53,48 @@ if(new URLSearchParams(location.search).get('veileder')==='2'){
  $('probe').oninput=()=>{x=+$('probe').value;draw();if(phase===9)mission(4,false)};
  svg.onpointerdown=e=>{if(phase<9)return;e.preventDefault();svg.setPointerCapture(e.pointerId);drag(e);if(phase===9)mission(4,false)};
  svg.onpointermove=e=>{if(phase>=9&&svg.hasPointerCapture(e.pointerId))drag(e)};
+ 
+ const fitStyle=document.createElement('style');fitStyle.textContent=`
+ .guide-v2 main{height:100dvh;max-width:1400px;display:flex;flex-direction:column;gap:5px;padding:8px 12px}
+ .guide-v2 header{padding:0 55px 0 0;flex:none}.guide-v2 header p{display:none}
+ .guide-v2 .panel{margin:0;padding:8px}.guide-v2 #joinPanel{flex:none}
+ .guide-v2 main>p.muted{display:none}
+ .guide-v2 #land{flex:none;max-height: min(35dvh,280px)}
+ .guide-v2 main.in-station #land,.guide-v2 main.in-station #joinPanel,.guide-v2 main.in-station #guideHome,.guide-v2 main.in-station .nav{display:none!important}
+ .guide-v2 #station{flex:1;min-height:0;display:flex;flex-direction:column}
+ .guide-v2 #station .layout{flex:1;min-height:0;width:100%;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:stretch}
+ .guide-v2 #station .layout>div:first-child{display:flex;flex-direction:column;min-height:0;min-width:0}
+ .guide-v2 #plot{flex:1;min-height:0;height:0;width:100%;max-height:100%}
+ .guide-v2 .controls{align-self:center;min-width:0;margin:0;font-size:14px}
+ .guide-v2 .controls h2.blue,.guide-v2 .controls h2.green{font-size:17px;margin:4px 0}
+ .guide-v2 .controls p,.guide-v2 .controls label{margin:3px 0}
+ .guide-v2 .controls .range{font-size:17px;padding:4px;margin:3px 0}
+ .guide-v2 #guide{margin:3px 0;padding:2px;flex:none}
+ .guide-v2 #walker svg{height:38px;width:24px}
+ .guide-v2 #mission{font-size:15px;padding:5px 9px}
+ .guide-v2 #quizPanel{flex:none}.guide-v2 #feedback{min-height:0;margin:4px 0}
+ .guide-v2 #quizPanel button{padding:6px}.guide-v2 #question{margin:4px 0}
+ .guide-v2 .legend,.guide-v2 #point,.guide-v2 #station .layout p.muted{font-size:13px;margin:3px 0}
+ .guide-v2 #limits label:has(input[type=range]){margin-left:0;margin-right:0}
+ .guide-v2 #limits input[type=range]{width:100%;margin:8px 0}
+ .guide-v2 main.in-station:not(.has-controls) #station .layout{grid-template-columns:1fr}
+ @media(max-width:680px) and (orientation:portrait){
+ .guide-v2 main{padding:5px;gap:3px}.guide-v2 h1{font-size:18px}
+ .guide-v2 #station .layout{display:flex;flex-direction:column;gap:3px}
+ .guide-v2 #station .layout>div:first-child{flex:1}
+ .guide-v2 .controls{flex:none;font-size:12px}
+ .guide-v2 .controls h2.blue,.guide-v2 .controls h2.green{font-size:14px}
+ .guide-v2 #mission{font-size:13px}.guide-v2 #walker svg{height:30px}
+ .guide-v2 #station h2{font-size:16px}.guide-v2 #quizPanel{font-size:13px}
+ .guide-v2 #quizPanel .choices{gap:3px}.guide-v2 #quizPanel button{padding:4px}
+ }
+ `;document.head.append(fitStyle);
+ const oldReveal=reveal;
+ reveal=function(){oldReveal();const main=document.querySelector('main');main.classList.toggle('in-station',phase>=0&&stage!==8);main.classList.toggle('has-controls',phase>=1);if(phase>=9){hint.hidden=true;paragraphs[2].hidden=true;$('limits').querySelector('p').hidden=true}if(phase>=10){controls.hidden=true;main.classList.remove('has-controls');$('probe').hidden=true;legend.hidden=true;}};
+ const oldStep=step;step=function(n){oldStep(n);window.scrollTo(0,0)};
+ // Disable automatic scrolling only inside the experimental guide.
+ const oldScroll=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(options){if(this.closest('main'))return;return oldScroll.call(this,options)};
+ const oldMission=mission;mission=function(n,scroll){oldMission(n,false);if(n===8){$('station').hidden=true;$('quizPanel').hidden=true;document.querySelector('main').classList.remove('in-station')}window.scrollTo(0,0)};
  map();step(-1);requestAnimationFrame(()=>window.scrollTo(0,0));window.addEventListener('load',()=>window.scrollTo(0,0),{once:true});
 }
 </script><script defer src="/portal-menu.js?v=20261203"></script></html>
