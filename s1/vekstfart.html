@@ -20,6 +20,21 @@ header{padding:8px 60px 8px 14px}header p{margin:2px 0}nav{margin:7px 0}nav butt
 .desktop-visual #taskTable{width:100%;max-width:850px}.desktop-visual #taskTable:empty{display:none}.desktop-visual table{font-size:clamp(1rem,1.7vw,1.5rem)}.desktop-visual td,.desktop-visual th{padding:16px 5px}
 }
 #growthHelp{border:0;border-radius:15px;padding:20px;max-width:min(540px,92vw);color:#173149;box-shadow:0 8px 40px #0004}#growthHelp::backdrop{background:#14283c88}#growthHelp p{line-height:1.5}#growthHelp header{background:none;color:inherit;padding:0;display:flex;align-items:center;justify-content:space-between;gap:16px}#growthHelp h2{margin:0}
+@media (min-width:760px) and (orientation:landscape){
+#concept .desktop-controls .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#concept .desktop-controls .choices button{font-size:clamp(.78rem,1.05vw,1rem);padding:7px 4px;line-height:1.2;overflow-wrap:anywhere}
+#concept .desktop-controls section+section{margin-top:7px;padding-top:7px}
+#concept .desktop-controls p{margin:5px 0}
+#conceptStatus:empty,#conceptFeedback:empty{display:none}
+#concept .desktop-controls #conceptNext{margin-top:7px}
+#concept .desktop-layout{min-height:0}
+}
+@media (min-width:760px) and (orientation:landscape) and (max-height:700px){
+#concept .desktop-controls{font-size:.9rem}
+#concept .desktop-controls h2{font-size:1.1rem}
+#concept .desktop-controls button{padding:5px 6px}
+#concept .desktop-controls .formula{padding:5px}
+}
 </style></head><body><main><header><h1>Vekstfart</h1><p>Fra graf til forståelse · S1</p></header><nav><button data-tab="concept" class="active">Begreper</button><button data-tab="lab">Eksperiment</button><button data-tab="practice">Oppgaver</button></nav>
 <div id="concept"><section><h2>Hva forteller en graf?</h2><div class="buttons" id="conceptButtons"><button data-mode="points" class="active">P₁ og P₂</button><button data-mode="secant">Sekant</button><button data-mode="tangent">Tangent</button></div><p id="conceptText"></p><svg id="conceptGraph" viewBox="0 0 360 245" aria-label="Graf med punkter og linjer" role="img"></svg><p class="formula" id="conceptFormula"></p><button id="conceptPlay" class="primary">▶ Vis animasjon</button><p class="muted" id="conceptStatus" aria-live="polite"></p></section><section><h2>Test begrepene</h2><p id="conceptQ"></p><div id="conceptAnswers" class="choices"></div><p id="conceptFeedback" class="feedback" aria-live="polite"></p><button id="conceptNext">Neste begrep</button></section></div>
 <div id="lab" hidden><section><h2>Fra sekant til tangent</h2><label for="curve">Velg graf</label><select id="curve"><option value="bike">Syklist – økende fart</option><option value="temp">Temperatur – stiger og synker</option><option value="fall">Synkende graf</option><option value="line">Konstant vekstfart</option></select><svg id="labGraph" viewBox="0 0 360 245" role="img" aria-label="Interaktiv graf med sekant og tangent"></svg><div class="cols"><div><label for="x1">P₁: x₁ = <span id="x1Text"></span></label><input id="x1" type="range" min="0.5" max="5" step=".5" value="2"></div><div><label for="dx">Δx = <span id="dxText"></span></label><input id="dx" type="range" min="0" max="6" step="1" value="6"></div></div><div class="buttons"><button id="approach" class="primary">▶ Før P₂ mot P₁</button><button id="reset">Nullstill</button></div><label><input type="checkbox" id="showTangent" checked> Vis tangent i P₁</label><div class="cols"><div class="metric"><small>Gjennomsnittlig vekstfart</small><strong id="avg"></strong></div><div class="metric"><small>Momentan vekstfart (grafisk)</small><strong id="instant"></strong></div></div><p class="formula" id="labFormula"></p><p class="callout">Når P₂ nærmer seg P₁, nærmer sekantens stigningstall seg tangentens stigningstall. Punktene må være forskjellige for at brøken skal være definert.</p></section></div>
