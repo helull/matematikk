@@ -164,7 +164,7 @@ if(new URLSearchParams(location.search).get('veileder')!=='1'){
  const reflectObserver=new MutationObserver(()=>{const active=!!pending;nextReflect.hidden=!active;if(active){const m=$('mission');let t=m.textContent.replace(' Trykk her for å gå videre →','');if(phase===8)t='✓ Riktig! Nå er x = '+$('b').value+' ikke med.';if(m.textContent!==t)m.textContent=t}});reflectObserver.observe($('guide'),{attributes:true,attributeFilter:['class']});reflectObserver.observe($('mission'),{childList:true,characterData:true,subtree:true});
  map();step(-1);requestAnimationFrame(()=>window.scrollTo(0,0));window.addEventListener('load',()=>window.scrollTo(0,0),{once:true});
 }
-</script><script defer src="/portal-menu.js?v=20261206-8"></script><script type="module">
+</script><script defer src="/portal-menu.js?v=20261207-marg"></script><script type="module">
 import {icon} from '/hds-icons.js?v=1.1-book';
 import {modal} from '/hds-ui.js';
 const book=document.getElementById('hdsRules');book.innerHTML=icon('book');
