@@ -37,7 +37,7 @@ let root;try{firebase.initializeApp({apiKey:"AIzaSyBxWbDN_HyCuVe0jd6BQgRM0p08qdK
 let busy=false,rows=[],rounds={};
 const valid=a=>Array.isArray(a)&&a.length===N&&a.every(x=>[0,1,2].includes(x));
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
-const get=async p=>(await root.child(p).once('value')).val();
+const get=async p=>(await (p?root.child(p):root).once('value')).val();
 const selected=()=>rows.filter(p=>p.round===state.round).sort((a,b)=>a.id.localeCompare(b.id));
 const error=t=>{let el=document.getElementById('error');if(el)el.textContent=t;else alert(t)};
 async function login(code){if(!/^\d{5}$/.test(code))throw Error('Skriv fem sifre.');let id=code.slice(0,3),p=await get('students/'+id);if(!p||p.code!==code)throw Error('Ukjent elevkode.');state={mode:p.reviewed?'handoff':'target',code,id,kind:'peer',idx:0,answers:{},self:null,peer:null};if(valid(p.self)){state.self=p.self;state.peer=valid(p.peer)?p.peer:null;state.mode='result'}render()}
